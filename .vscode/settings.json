@@ -1,0 +1,11 @@
+{
+    "sqltools.connections": [
+        {
+            "previewLimit": 50,
+            "driver": "SQLite",
+            "name": "v1",
+            "database": "${workspaceFolder:v1}/backend/v1.db",
+            "group": "v1"
+        }
+    ]
+}

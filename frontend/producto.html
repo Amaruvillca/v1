@@ -1,0 +1,781 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Detalle del Producto</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <a href="index.html" class="back-link">
+                <i class="fas fa-arrow-left"></i>
+                Volver al catálogo
+            </a>
+            <h1 class="page-title">Detalle del Producto</h1>
+        </div>
+        
+        <div id="loading" class="loading">
+            <p><i class="fas fa-spinner fa-spin"></i> Cargando producto...</p>
+        </div>
+        
+        <div id="error" class="error" style="display: none;"></div>
+        
+        <div id="producto-detalle" class="producto-detalle" style="display: none;">
+            <div class="producto-imagenes">
+                <div class="imagen-principal">
+                    <img id="producto-imagen" src="" alt="Imagen del producto">
+                </div>
+                <div class="gallery-nav">
+                    <button class="nav-btn prev-btn"><i class="fas fa-chevron-left"></i></button>
+                    <button class="nav-btn next-btn"><i class="fas fa-chevron-right"></i></button>
+                </div>
+                <div class="miniaturas" id="miniaturas-container">
+                    <!-- Las miniaturas se generarán dinámicamente -->
+                </div>
+            </div>
+            
+            <div class="producto-info">
+                <div class="producto-header">
+                    <h2 id="producto-nombre" class="producto-nombre"></h2>
+                    <button class="favorito-btn" id="favorito-btn">
+                        <i class="far fa-heart"></i>
+                    </button>
+                </div>
+                
+                <div class="valoraciones">
+                    <div class="estrellas" id="estrellas">
+                        <i class="fas fa-star"></i>
+                        <i class="fas fa-star"></i>
+                        <i class="fas fa-star"></i>
+                        <i class="fas fa-star"></i>
+                        <i class="fas fa-star-half-alt"></i>
+                    </div>
+                    <span class="valoracion-texto" id="valoracion-texto">4.5 (128 reseñas)</span>
+                </div>
+                
+                <p id="producto-descripcion" class="descripcion"></p>
+                
+                <div class="producto-meta">
+                    <span id="producto-genero" class="genero"></span>
+                    <span id="producto-target" class="target"></span>
+                </div>
+                
+                <div class="precio-container">
+                    <span id="producto-precio" class="precio"></span>
+                    <span id="precio-anterior" class="precio-anterior"></span>
+                    <span id="descuento" class="descuento"></span>
+                </div>
+                
+                <div class="colores-tallas">
+                    <h3>Colores disponibles</h3>
+                    <div id="colores-container" class="colores"></div>
+                    
+                    <h3>Tallas disponibles</h3>
+                    <div id="tallas-container" class="tallas"></div>
+                    <div id="stock-info" class="stock-info"></div>
+                </div>
+                
+                <div id="selected-options" class="selected-options" style="display: none;">
+                    <p><strong>Seleccionado:</strong> <span id="selected-color"></span>, Talla <span id="selected-talla"></span></p>
+                </div>
+                
+                <div class="acciones-compra" style="display: none;">
+                    <button class="btn btn-comprar">
+                        <i class="fas fa-shopping-bag"></i> Comprar ahora
+                    </button>
+                    <button class="btn btn-carrito">
+                        <i class="fas fa-cart-plus"></i> Añadir al carrito
+                    </button>
+                </div>
+                
+                <div class="info-adicional" style="display: none;">
+                    <div class="tabs">
+                        <div class="tab active" data-tab="descripcion">Descripción</div>
+                        <div class="tab" data-tab="especificaciones">Especificaciones</div>
+                        <div class="tab" data-tab="envio">Envío y Devoluciones</div>
+                    </div>
+                    
+                    <div class="tab-content active" id="descripcion">
+                        <p id="descripcion-detallada"></p>
+                    </div>
+                    
+                    <div class="tab-content" id="especificaciones">
+                        <ul id="especificaciones-lista">
+                            <!-- Se llenará dinámicamente -->
+                        </ul>
+                    </div>
+                    
+                    <div class="tab-content" id="envio">
+                        <p>Envío gratuito en compras superiores a Bs. 200. Entrega en 3-5 días hábiles.</p>
+                        <p>Devoluciones gratuitas dentro de los 30 días posteriores a la recepción.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal para agregar color y tallas -->
+    <div id="modal-color" class="modal">
+        <div class="modal-content">
+            <span class="close" id="close-modal">&times;</span>
+            <h2>Agregar nueva variante de color</h2>
+            <form id="form-color" enctype="multipart/form-data">
+                <!-- Selector de colores SUPER SIMPLE -->
+                <div class="form-group">
+                    <label for="color-nombre">Colores (separados por coma):</label>
+                    <div class="color-input-container">
+                        <input type="color" id="color-picker" value="#3498db">
+                        <input type="text" id="color-hex" placeholder="#3498db" maxlength="7">
+                        <button type="button" id="btn-add-color" class="btn-add-color">+ Agregar</button>
+                    </div>
+                    <input type="text" id="color-nombre" name="color" placeholder="#FF0000, #000000, #FFFFFF" required>
+                    <small>Los colores se agregarán automáticamente separados por comas</small>
+                </div>
+                
+                <div class="form-group">
+                    <label for="color-codigo">Código Producto:</label>
+                    <input type="text" id="color-codigo" name="codigo" required>
+                </div>
+                
+                <div class="form-group">
+                    <label for="color-descripcion">Descripción:</label>
+                    <textarea name="descripcion" id="color-descripcion" placeholder="Descripción de la variante de color"></textarea>
+                </div>
+                
+                <div class="form-group">
+                    <label>Tipo de imagen:</label>
+                    <div class="image-type-selector">
+                        <div class="image-type-option active" data-type="file">Subir archivo</div>
+                        <div class="image-type-option" data-type="url">Usar URL</div>
+                    </div>
+                </div>
+                
+                <div class="form-group image-input-section active" id="file-input-section">
+                    <label for="color-imagen">Imagen del color:</label>
+                    <input type="file" id="color-imagen" name="imagen" accept="image/*">
+                    <div id="preview-container"></div>
+                </div>
+                
+                <div class="form-group image-input-section" id="url-input-section">
+                    <label for="color-imagen-url">URL de la imagen:</label>
+                    <input type="url" id="color-imagen-url" name="imagen_url" placeholder="https://ejemplo.com/imagen.jpg">
+                    <button type="button" id="btn-download-url" class="btn btn-carrito" style="margin-top: 10px;">
+                        <i class="fas fa-download"></i> Descargar y previsualizar
+                    </button>
+                    <div id="url-preview-container"></div>
+                </div>
+                
+                <div class="form-group">
+                    <label>Tallas disponibles:</label>
+                    <div id="tallas-dinamicas"></div>
+                    <button type="button" id="btn-add-talla">➕ Agregar talla</button>
+                </div>
+                <button type="submit" class="btn btn-comprar">Guardar Variante</button>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        const API_URL = 'http://localhost:3000/api';
+        const productoDetalle = document.getElementById('producto-detalle');
+        const loadingElement = document.getElementById('loading');
+        const errorElement = document.getElementById('error');
+        const productoImagen = document.getElementById('producto-imagen');
+        const productoNombre = document.getElementById('producto-nombre');
+        const productoDescripcion = document.getElementById('producto-descripcion');
+        const productoGenero = document.getElementById('producto-genero');
+        const productoTarget = document.getElementById('producto-target');
+        const productoPrecio = document.getElementById('producto-precio');
+        const coloresContainer = document.getElementById('colores-container');
+        const tallasContainer = document.getElementById('tallas-container');
+        const stockInfo = document.getElementById('stock-info');
+        const selectedOptions = document.getElementById('selected-options');
+        const selectedColor = document.getElementById('selected-color');
+        const selectedTalla = document.getElementById('selected-talla');
+        const favoritoBtn = document.getElementById('favorito-btn');
+        const descripcionDetallada = document.getElementById('descripcion-detallada');
+        const especificacionesLista = document.getElementById('especificaciones-lista');
+        const precioAnterior = document.getElementById('precio-anterior');
+        const descuento = document.getElementById('descuento');
+        const miniaturasContainer = document.getElementById('miniaturas-container');
+
+        // Variables del modal
+        const formColor = document.getElementById("form-color");
+        const tallasDinamicas = document.getElementById("tallas-dinamicas");
+        const btnAddTalla = document.getElementById("btn-add-talla");
+        const colorImagenInput = document.getElementById("color-imagen");
+        const previewContainer = document.getElementById("preview-container");
+        const urlPreviewContainer = document.getElementById("url-preview-container");
+        const btnDownloadUrl = document.getElementById("btn-download-url");
+        const colorImagenUrl = document.getElementById("color-imagen-url");
+        const colorPicker = document.getElementById('color-picker');
+        const colorHex = document.getElementById('color-hex');
+        const btnAddColor = document.getElementById('btn-add-color');
+        const colorNombre = document.getElementById('color-nombre');
+
+        let productoActual = null;
+        let colorSeleccionado = null;
+        let tallaSeleccionada = null;
+        let tallasDisponibles = [];
+        let imagenesProducto = [];
+        let imagenActualIndex = 0;
+        const params = new URLSearchParams(window.location.search);
+        const id = params.get("id");
+
+        // ============================
+        // FUNCIONES PRINCIPALES
+        // ============================
+
+        function crearGradiente(coloresStr) {
+            const coloresArray = coloresStr.split(',').map(color => color.trim());
+            return coloresArray.length === 1 ? coloresArray[0] : `linear-gradient(45deg, ${coloresArray.join(', ')})`;
+        }
+
+        async function cargarProducto() {
+            if (!id) { mostrarError('ID no proporcionado en la URL.'); return; }
+            try {
+                mostrarLoading(true); ocultarError();
+                const responseProducto = await fetch(`${API_URL}/productos/${id}`);
+                if (!responseProducto.ok) throw new Error('Producto no encontrado');
+                productoActual = await responseProducto.json();
+                const responseColores = await fetch(`${API_URL}/productos_color/${id}`);
+                if (!responseColores.ok) throw new Error('Error al cargar colores del producto');
+                const colores = await responseColores.json();
+                productoActual.colores = colores;
+
+                // Crear una lista con todas las imágenes de colores
+                productoActual.imagenes = colores.length > 0 
+                    ? colores.map(color => color.imagen)
+                    : [productoActual.imagen];
+
+                mostrarProducto(productoActual);
+            } catch (error) {
+                mostrarError('Error al cargar el producto: ' + error.message);
+            } finally { mostrarLoading(false); }
+        }
+
+        function mostrarProducto(producto) {
+            productoNombre.textContent = producto.nombre;
+            productoDescripcion.textContent = producto.description || 'Producto de alta calidad';
+            descripcionDetallada.textContent = producto.descripcion_detallada || producto.description || 'Este producto combina diseño moderno con funcionalidad excepcional. Fabricado con materiales de primera calidad para garantizar durabilidad y comodidad.';
+            productoGenero.textContent = producto.genero;
+            productoTarget.textContent = producto.para;
+            
+            // Mostrar precio con posible descuento
+            if (producto.precio_anterior && producto.precio_anterior > producto.precio) {
+                const porcentajeDescuento = Math.round((1 - producto.precio / producto.precio_anterior) * 100);
+                productoPrecio.textContent = `Bs. ${producto.precio.toFixed(2)}`;
+                precioAnterior.textContent = `Bs. ${producto.precio_anterior.toFixed(2)}`;
+                descuento.textContent = `-${porcentajeDescuento}%`;
+            } else {
+                productoPrecio.textContent = `Bs. ${producto.precio.toFixed(2)}`;
+                precioAnterior.style.display = 'none';
+                descuento.style.display = 'none';
+            }
+            
+            // Configurar imágenes
+            imagenesProducto = [...(productoActual.imagenes || [])];
+            mostrarImagenes();
+            
+            // Mostrar especificaciones
+            mostrarEspecificaciones(producto);
+            
+            // Mostrar colores
+            mostrarColores(producto.colores || []);
+            
+            productoDetalle.style.display = 'grid';
+        }
+
+        function mostrarImagenes() {
+            if (imagenesProducto.length === 0) {
+                productoImagen.src = 'https://via.placeholder.com/600x500/ecf0f1/7f8c8d?text=Imagen+No+Disponible';
+                return;
+            }
+            
+            // Mostrar imagen principal
+            productoImagen.src = `../backend/img/producto_v/${imagenesProducto[0]}`;
+            productoImagen.onerror = function() {
+                this.src = 'https://via.placeholder.com/600x500/ecf0f1/7f8c8d?text=Imagen+No+Disponible';
+            };
+            
+            // Crear miniaturas
+            miniaturasContainer.innerHTML = '';
+            imagenesProducto.forEach((imagen, index) => {
+                const miniatura = document.createElement('div');
+                miniatura.className = 'miniatura' + (index === 0 ? ' active' : '');
+                miniatura.onclick = () => cambiarImagen(index);
+                
+                const img = document.createElement('img');
+                img.src = `../backend/img/producto_v/${imagen}`;
+                img.alt = `Vista ${index + 1}`;
+                img.onerror = function() {
+                    this.src = 'https://via.placeholder.com/70x70/ecf0f1/7f8c8d?text=Imagen';
+                };
+                
+                miniatura.appendChild(img);
+                miniaturasContainer.appendChild(miniatura);
+            });
+            
+            // Configurar navegación
+            document.querySelector('.prev-btn').onclick = () => cambiarImagen(imagenActualIndex - 1);
+            document.querySelector('.next-btn').onclick = () => cambiarImagen(imagenActualIndex + 1);
+        }
+
+        function cambiarImagen(index) {
+            if (index < 0) index = imagenesProducto.length - 1;
+            if (index >= imagenesProducto.length) index = 0;
+            
+            imagenActualIndex = index;
+            productoImagen.src = `../backend/img/producto_v/${imagenesProducto[index]}`;
+            
+            // Actualizar miniaturas activas
+            document.querySelectorAll('.miniatura').forEach((miniatura, i) => {
+                miniatura.classList.toggle('active', i === index);
+            });
+        }
+
+        function mostrarEspecificaciones(producto) {
+            const especificaciones = producto.especificaciones || [
+                "Material: 100% Algodón",
+                "Cuidado: Lavar a máquina en agua fría",
+                "Origen: Fabricado localmente",
+                "Garantía: 6 meses contra defectos de fabricación"
+            ];
+            
+            especificacionesLista.innerHTML = '';
+            especificaciones.forEach(especificacion => {
+                const li = document.createElement('li');
+                li.textContent = especificacion;
+                especificacionesLista.appendChild(li);
+            });
+        }
+
+        function mostrarColores(colores) {
+            coloresContainer.innerHTML = '';
+            colores.forEach(color => {
+                const colorDiv = document.createElement('div');
+                colorDiv.className = 'color-option';
+                colorDiv.style.background = crearGradiente(color.colores);
+                colorDiv.title = color.colores;
+                colorDiv.onclick = (e) => seleccionarColor(color.id_color_producto, color.colores, e);
+                const editIcon = document.createElement('span');
+               // editIcon.className = 'edit-icon';
+                //editIcon.textContent = '✏️';
+                editIcon.onclick = (e) => editarColor(e, color.id_color_producto, color.colores);
+                colorDiv.appendChild(editIcon);
+                coloresContainer.appendChild(colorDiv);
+            });
+            const addColorDiv = document.createElement('div');
+            addColorDiv.className = 'color-option color-add';
+            addColorDiv.title = 'Agregar nuevo color';
+            addColorDiv.textContent = '+';
+            addColorDiv.onclick = agregarNuevoColor;
+            coloresContainer.appendChild(addColorDiv);
+            if (colores.length > 0) { seleccionarColor(colores[0].id_color_producto, colores[0].colores); }
+            else { tallasContainer.innerHTML = '<p>Seleccione un color para ver las tallas</p>'; stockInfo.innerHTML = ''; }
+        }
+
+        async function seleccionarColor(idColor, nombreColor, e) {
+            if (e) e.stopPropagation();
+            colorSeleccionado = { id: idColor, nombre: nombreColor };
+            document.querySelectorAll('.color-option').forEach(el => el.classList.remove('active'));
+            if (e) e.currentTarget.classList.add('active');
+            await cargarTallas(idColor);
+        }
+
+        async function cargarTallas(idColor) {
+            try {
+                const response = await fetch(`${API_URL}/productos_talla/${idColor}`);
+                if (!response.ok) throw new Error('Error al cargar tallas');
+                const tallas = await response.json();
+                tallasDisponibles = tallas;
+                mostrarTallas(tallas);
+            } catch (error) {
+                tallasContainer.innerHTML = '<p>Error al cargar las tallas</p>';
+                stockInfo.innerHTML = '';
+            }
+        }
+
+        function mostrarTallas(tallas) {
+            if (tallas.length === 0) { tallasContainer.innerHTML = '<p>No hay tallas disponibles para este color</p>'; stockInfo.innerHTML = ''; return; }
+            tallasContainer.innerHTML = tallas.map(talla => `
+                <div class="talla-option ${talla.stock <= 0 ? 'disabled' : ''}" 
+                     onclick="${talla.stock <= 0 ? '' : `seleccionarTalla('${talla.talla}', ${talla.stock}, event)`}">
+                    ${talla.talla} ${talla.stock <= 0 ? '(Sin stock)' : ''}
+                </div>`).join('');
+            const totalStock = tallas.reduce((sum, t) => sum + t.stock, 0);
+            stockInfo.innerHTML = `Stock disponible: ${totalStock} unidades`;
+            tallaSeleccionada = null;
+            actualizarOpcionesSeleccionadas();
+        }
+
+        function seleccionarTalla(talla, stock, e) {
+            e.stopPropagation();
+            tallaSeleccionada = { talla, stock };
+            document.querySelectorAll('.talla-option').forEach(el => el.classList.remove('active'));
+            e.currentTarget.classList.add('active');
+            actualizarOpcionesSeleccionadas();
+        }
+
+        function actualizarOpcionesSeleccionadas() {
+            if (colorSeleccionado && tallaSeleccionada) {
+                selectedColor.textContent = colorSeleccionado.nombre;
+                selectedTalla.textContent = tallaSeleccionada.talla;
+                selectedOptions.style.display = 'block';
+            } else { selectedOptions.style.display = 'none'; }
+        }
+
+        function mostrarLoading(mostrar) { loadingElement.style.display = mostrar ? 'block' : 'none'; }
+        function mostrarError(mensaje) { errorElement.textContent = mensaje; errorElement.style.display = 'block'; }
+        function ocultarError() { errorElement.style.display = 'none'; }
+
+        // ============================
+        // FUNCIONALIDADES ADICIONALES
+        // ============================
+        
+        // Favoritos
+        favoritoBtn.addEventListener('click', function() {
+            this.classList.toggle('active');
+            this.querySelector('i').classList.toggle('far');
+            this.querySelector('i').classList.toggle('fas');
+            
+            if (this.classList.contains('active')) {
+                console.log('Producto añadido a favoritos');
+            } else {
+                console.log('Producto eliminado de favoritos');
+            }
+        });
+        
+        // Tabs
+        document.querySelectorAll('.tab').forEach(tab => {
+            tab.addEventListener('click', function() {
+                document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+                document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+                
+                this.classList.add('active');
+                const tabId = this.getAttribute('data-tab');
+                document.getElementById(tabId).classList.add('active');
+            });
+        });
+        
+        // Botones de compra
+        document.querySelector('.btn-comprar').addEventListener('click', function() {
+            if (!colorSeleccionado || !tallaSeleccionada) {
+                alert('Por favor, selecciona un color y una talla antes de comprar');
+                return;
+            }
+            alert(`¡Producto añadido al carrito!\nColor: ${colorSeleccionado.nombre}\nTalla: ${tallaSeleccionada.talla}`);
+        });
+        
+        document.querySelector('.btn-carrito').addEventListener('click', function() {
+            if (!colorSeleccionado || !tallaSeleccionada) {
+                alert('Por favor, selecciona un color y una talla antes de añadir al carrito');
+                return;
+            }
+            alert(`¡Producto añadido al carrito!\nColor: ${colorSeleccionado.nombre}\nTalla: ${tallaSeleccionada.talla}`);
+        });
+
+        // ============================
+        // MODAL NUEVO COLOR + TALLAS
+        // ============================
+        function agregarNuevoColor() { 
+            document.getElementById("modal-color").style.display = "flex"; 
+        }
+        
+        document.getElementById("close-modal").onclick = () => { 
+            document.getElementById("modal-color").style.display = "none"; 
+        };
+        
+        window.onclick = (e) => { 
+            const modal = document.getElementById("modal-color"); 
+            if (e.target === modal) modal.style.display = "none"; 
+        };
+
+        // ============================
+        // SELECTOR DE COLORES SIMPLE
+        // ============================
+        function initColorPicker() {
+            // Sincronizar color picker con input hexadecimal
+            colorPicker.addEventListener('input', function() {
+                const color = this.value.toUpperCase();
+                colorHex.value = color;
+            });
+
+            colorHex.addEventListener('input', function() {
+                let color = this.value.toUpperCase();
+                if (!color.startsWith('#')) {
+                    color = '#' + color;
+                }
+                if (/^#[0-9A-F]{6}$/i.test(color)) {
+                    colorPicker.value = color;
+                }
+            });
+
+            // Agregar color al input principal
+            btnAddColor.addEventListener('click', function() {
+                let color = colorHex.value.toUpperCase().trim();
+                
+                // Validar formato
+                if (!color.startsWith('#')) {
+                    color = '#' + color;
+                }
+                
+                if (!/^#[0-9A-F]{6}$/i.test(color)) {
+                    alert('Por favor ingresa un color hexadecimal válido (ej: #FF0000)');
+                    return;
+                }
+                
+                // Agregar al input principal
+                if (colorNombre.value === '') {
+                    colorNombre.value = color;
+                } else {
+                    colorNombre.value += ', ' + color;
+                }
+                
+                // Limpiar input temporal
+                colorHex.value = '#3498DB';
+                colorPicker.value = '#3498db';
+            });
+
+            // También agregar con Enter
+            colorHex.addEventListener('keypress', function(e) {
+                if (e.key === 'Enter') {
+                    e.preventDefault();
+                    btnAddColor.click();
+                }
+            });
+        }
+
+        // ============================
+        // FUNCIONALIDADES DEL MODAL
+        // ============================
+
+        // Selector de tipo de imagen
+        document.querySelectorAll('.image-type-option').forEach(option => {
+            option.addEventListener('click', function() {
+                document.querySelectorAll('.image-type-option').forEach(opt => opt.classList.remove('active'));
+                this.classList.add('active');
+                
+                const type = this.getAttribute('data-type');
+                document.querySelectorAll('.image-input-section').forEach(section => {
+                    section.classList.remove('active');
+                });
+                
+                if (type === 'file') {
+                    document.getElementById('file-input-section').classList.add('active');
+                } else {
+                    document.getElementById('url-input-section').classList.add('active');
+                }
+            });
+        });
+
+        // 👉 Vista previa de la imagen desde archivo
+        colorImagenInput.addEventListener("change", function () {
+            const file = this.files[0];
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = function (e) {
+                    previewContainer.innerHTML = `<img src="${e.target.result}" alt="Vista previa">`;
+                };
+                reader.readAsDataURL(file);
+            } else {
+                previewContainer.innerHTML = "";
+            }
+        });
+
+        // 👉 Descargar y previsualizar imagen desde URL - VERSIÓN CORREGIDA
+        btnDownloadUrl.addEventListener("click", async function() {
+            const url = colorImagenUrl.value.trim();
+            if (!url) {
+                alert('Por favor, ingresa una URL válida');
+                return;
+            }
+            
+            try {
+                btnDownloadUrl.disabled = true;
+                btnDownloadUrl.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Descargando...';
+                
+                // Verificar que sea una URL válida
+                if (!isValidUrl(url)) {
+                    throw new Error('La URL no es válida');
+                }
+                
+                // Descargar la imagen
+                const response = await fetch(url);
+                if (!response.ok) {
+                    throw new Error(`Error al descargar la imagen: ${response.status} ${response.statusText}`);
+                }
+                
+                // Verificar que sea una imagen
+                const contentType = response.headers.get('content-type');
+                if (!contentType || !contentType.startsWith('image/')) {
+                    throw new Error('La URL no apunta a una imagen válida');
+                }
+                
+                // Convertir la imagen a blob
+                const blob = await response.blob();
+                
+                // Crear un File object desde el blob
+                const file = new File([blob], 'imagen-descargada.jpg', { type: blob.type });
+                
+                // Crear un Data URL para la previsualización
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    urlPreviewContainer.innerHTML = `
+                        <div class="url-preview-success">
+                            <img src="${e.target.result}" alt="Vista previa desde URL">
+                            <p class="success-message">✅ Imagen descargada correctamente</p>
+                            <p class="file-info">Tamaño: ${(blob.size / 1024).toFixed(2)} KB</p>
+                        </div>
+                    `;
+                };
+                reader.readAsDataURL(blob);
+                
+                // Guardar el blob para enviarlo posteriormente
+                urlPreviewContainer.dataset.downloadedBlob = URL.createObjectURL(blob);
+                urlPreviewContainer.dataset.downloadedFileName = 'imagen-descargada.jpg';
+                
+            } catch (error) {
+                console.error('Error al descargar imagen:', error);
+                urlPreviewContainer.innerHTML = `
+                    <div class="url-preview-error">
+                        <p>❌ Error: ${error.message}</p>
+                    </div>
+                `;
+                alert('Error al descargar la imagen: ' + error.message);
+            } finally {
+                btnDownloadUrl.disabled = false;
+                btnDownloadUrl.innerHTML = '<i class="fas fa-download"></i> Descargar y previsualizar';
+            }
+        });
+
+        // Función para validar URL
+        function isValidUrl(string) {
+            try {
+                new URL(string);
+                return true;
+            } catch (_) {
+                return false;
+            }
+        }
+
+        // 👉 Agregar fila de talla dinámica
+        btnAddTalla.addEventListener("click", function () {
+            const row = document.createElement("div");
+            row.className = "talla-row";
+            row.innerHTML = `
+                <input type="text" name="talla[]" placeholder="Ej: M" required>
+                <input type="number" name="stock[]" placeholder="Stock" min="0" required>
+                <button type="button" class="btn-remove-talla">❌</button>
+            `;
+            tallasDinamicas.appendChild(row);
+
+            row.querySelector(".btn-remove-talla").onclick = () => row.remove();
+        });
+
+        // 👉 Enviar el formulario - VERSIÓN CORREGIDA
+        formColor.addEventListener("submit", async function (e) {
+            e.preventDefault();
+
+            // Validar que haya colores
+            if (!colorNombre.value.trim()) {
+                alert('Por favor, agrega al menos un color');
+                return;
+            }
+
+            const imageType = document.querySelector('.image-type-option.active').getAttribute('data-type');
+            const formData = new FormData(formColor);
+            
+            formData.append("id_producto", id);
+            formData.append("image_type", imageType);
+
+            try {
+                // Si estamos usando URL y se descargó una imagen, agregarla al FormData
+                if (imageType === 'url') {
+                    const downloadedBlobUrl = urlPreviewContainer.dataset.downloadedBlob;
+                    if (downloadedBlobUrl) {
+                        // Convertir la URL del blob a un File object
+                        const blobResponse = await fetch(downloadedBlobUrl);
+                        const blob = await blobResponse.blob();
+                        const file = new File([blob], urlPreviewContainer.dataset.downloadedFileName || 'imagen-descargada.jpg', { 
+                            type: blob.type 
+                        });
+                        
+                        // Agregar el archivo al FormData
+                        formData.append("imagen", file);
+                    } else {
+                        alert('Por favor, descarga primero la imagen desde la URL');
+                        return;
+                    }
+                }
+
+                console.log('Enviando datos...');
+                for (let [key, value] of formData.entries()) {
+                    console.log(key + ':', value);
+                }
+
+                const response = await fetch(`${API_URL}/productos_color`, {
+                    method: "POST",
+                    body: formData,
+                });
+
+                if (!response.ok) {
+                    const errorText = await response.text();
+                    throw new Error(`Error ${response.status}: ${errorText}`);
+                }
+
+                const result = await response.json();
+                console.log('Respuesta del servidor:', result);
+
+                alert("✅ Variante de color agregada correctamente");
+                document.getElementById("modal-color").style.display = "none";
+                
+                // Resetear el formulario
+                formColor.reset();
+                previewContainer.innerHTML = "";
+                urlPreviewContainer.innerHTML = "";
+                tallasDinamicas.innerHTML = "";
+                
+                // Limpiar datos de descarga
+                delete urlPreviewContainer.dataset.downloadedBlob;
+                delete urlPreviewContainer.dataset.downloadedFileName;
+
+                // Recargar el producto
+                await cargarProducto();
+                
+            } catch (err) {
+                console.error('Error al enviar:', err);
+                alert("❌ Error al guardar: " + err.message);
+            }
+        });
+
+        // ============================
+        // EDITAR COLOR (ejemplo simple)
+        // ============================
+        function editarColor(e, idColor, nombreColor) {
+            e.stopPropagation();
+            alert("Aquí podrías abrir otro modal para editar el color: " + nombreColor);
+        }
+
+        // ============================
+        // INICIALIZACIÓN
+        // ============================
+        
+        // Inicializar cuando se muestre el modal
+        document.getElementById('modal-color').addEventListener('click', function(e) {
+            if (e.target === this || e.target.id === 'close-modal') {
+                initColorPicker();
+            }
+        });
+
+        // Inicializar cuando se carga la página
+        document.addEventListener('DOMContentLoaded', function() {
+            initColorPicker();
+            cargarProducto();
+        });
+    </script>
+</body>
+</html>
